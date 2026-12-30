@@ -1,0 +1,221 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Universal Tracker</title>
+
+<style>
+
+* { box-sizing: border-box; }
+
+body {
+
+  margin: 0;
+
+  background: #07111f;
+
+  color: white;
+
+  font-family: Arial, sans-serif;
+
+  padding: 25px 18px;
+
+}
+
+header {
+
+  text-align: center;
+
+  padding: 25px 0;
+
+}
+
+header h1 {
+
+  color: #28c8ff;
+
+  font-size: 28px;
+
+}
+
+header p { color: #91a6bd; }
+
+.card {
+
+  background: #122238;
+
+  padding: 22px;
+
+  border-radius: 15px;
+
+  margin: 18px 0;
+
+}
+
+button {
+
+  width: 100%;
+
+  padding: 16px;
+
+  background: #08a9ed;
+
+  color: white;
+
+  border: none;
+
+  border-radius: 10px;
+
+  font-size: 17px;
+
+  font-weight: bold;
+
+}
+
+.info {
+
+  color: #9db5cb;
+
+  margin-top: 18px;
+
+  line-height: 1.8;
+
+  overflow-wrap: anywhere;
+
+}
+
+a { color: #28c8ff; }
+
+footer {
+
+  text-align: center;
+
+  color: #72869b;
+
+  margin-top: 35px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>UNIVERSAL TRACKER</h1>
+
+<p>Your tracking command centre</p>
+
+</header>
+
+<div class="card">
+
+<h2>Device Location</h2>
+
+<p>Locate this device with its permission.</p>
+
+<button onclick="locateDevice()">LOCATE MY DEVICE</button>
+
+<div class="info" id="result">
+
+Status: Waiting for location request...
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Tracking System</h2>
+
+<p class="info">
+
+GPS: Ready<br>
+
+Map: OpenStreetMap<br>
+
+Connection: Browser-based
+
+</p>
+
+</div>
+
+<footer>
+
+UNIVERSAL TRACKER © 2026
+
+</footer>
+
+<script>
+
+function locateDevice() {
+
+  const result = document.getElementById("result");
+
+  if (!navigator.geolocation) {
+
+    result.textContent = "GPS location is not supported.";
+
+    return;
+
+  }
+
+  result.textContent = "Requesting location permission...";
+
+  navigator.geolocation.getCurrentPosition(
+
+    function(position) {
+
+      const lat = position.coords.latitude;
+
+      const lon = position.coords.longitude;
+
+      const accuracy = position.coords.accuracy;
+
+      result.innerHTML =
+
+        "<b>Location found!</b><br>" +
+
+        "Latitude: " + lat + "<br>" +
+
+        "Longitude: " + lon + "<br>" +
+
+        "Accuracy: " + Math.round(accuracy) + " metres<br><br>" +
+
+        '<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=' +
+
+        lat + '&mlon=' + lon + '#map=16/' + lat + '/' + lon +
+
+        '">VIEW ON MAP</a>';
+
+    },
+
+    function(error) {
+
+      result.textContent =
+
+        "Location unavailable: " + error.message;
+
+    },
+
+    { enableHighAccuracy: true, timeout: 15000 }
+
+  );
+
+}
+
+</script>
+
+</body>
+
+</html>
