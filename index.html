@@ -10,99 +10,39 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Universal Tracker</title>
+<title>UNIVERSAL TRACKER 2.0</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 
-* { box-sizing: border-box; }
+*{box-sizing:border-box}
 
-body {
+body{margin:0;background:#07111f;color:#eaf5ff;font-family:Arial,sans-serif}
 
-  margin: 0;
+header{padding:22px;background:#101f35;text-align:center;border-bottom:1px solid #245078}
 
-  background: #07111f;
+h1{color:#35d5ff;font-size:23px;margin:0}
 
-  color: white;
+header p{color:#9bb4ca;font-size:12px}
 
-  font-family: Arial, sans-serif;
+main{padding:16px;max-width:800px;margin:auto}
 
-  padding: 25px 18px;
+.card{background:#11233a;padding:17px;border-radius:13px;margin:14px 0;border:1px solid #23415f}
 
-}
+h2{font-size:17px;color:#38d5ff}
 
-header {
+button{background:#087fbd;color:white;border:0;border-radius:8px;padding:13px;margin:5px 3px;font-weight:bold}
 
-  text-align: center;
+input,select{width:100%;padding:13px;margin:7px 0;border-radius:7px;border:1px solid #45617a;background:#071a2d;color:white}
 
-  padding: 25px 0;
+#map{height:300px;border-radius:10px}
 
-}
+.small{font-size:12px;color:#9bb4ca}
 
-header h1 {
+.device{padding:10px;background:#1a304b;margin:8px 0;border-radius:8px}
 
-  color: #28c8ff;
-
-  font-size: 28px;
-
-}
-
-header p { color: #91a6bd; }
-
-.card {
-
-  background: #122238;
-
-  padding: 22px;
-
-  border-radius: 15px;
-
-  margin: 18px 0;
-
-}
-
-button {
-
-  width: 100%;
-
-  padding: 16px;
-
-  background: #08a9ed;
-
-  color: white;
-
-  border: none;
-
-  border-radius: 10px;
-
-  font-size: 17px;
-
-  font-weight: bold;
-
-}
-
-.info {
-
-  color: #9db5cb;
-
-  margin-top: 18px;
-
-  line-height: 1.8;
-
-  overflow-wrap: anywhere;
-
-}
-
-a { color: #28c8ff; }
-
-footer {
-
-  text-align: center;
-
-  color: #72869b;
-
-  margin-top: 35px;
-
-}
+a{color:#39d5ff}
 
 </style>
 
@@ -114,103 +54,149 @@ footer {
 
 <h1>UNIVERSAL TRACKER</h1>
 
-<p>Your tracking command centre</p>
+<p>DEVICE LOCATION & RECOVERY SYSTEM 2.0</p>
 
 </header>
 
-<div class="card">
-
-<h2>Device Location</h2>
-
-<p>Locate this device with its permission.</p>
-
-<button onclick="locateDevice()">LOCATE MY DEVICE</button>
-
-<div class="info" id="result">
-
-Status: Waiting for location request...
-
-</div>
-
-</div>
+<main>
 
 <div class="card">
 
-<h2>Tracking System</h2>
+<h2>GPS LOCATION</h2>
 
-<p class="info">
+<p id="status">GPS ready. Waiting for permission.</p>
 
-GPS: Ready<br>
+<button onclick="locate()">LOCATE MY DEVICE</button>
 
-Map: OpenStreetMap<br>
-
-Connection: Browser-based
-
-</p>
+<p id="coordinates" class="small">No location recorded yet.</p>
 
 </div>
 
-<footer>
+<div class="card">
 
-UNIVERSAL TRACKER © 2026
+<h2>LOCATION MAP</h2>
 
-</footer>
+<div id="map"></div>
+
+</div>
+
+<div class="card">
+
+<h2>REGISTER A DEVICE</h2>
+
+<input id="deviceName" placeholder="Device name">
+
+<select id="deviceType">
+
+<option>Phone</option><option>Laptop</option>
+
+<option>Car</option><option>Motorcycle</option>
+
+<option>Other</option>
+
+</select>
+
+<button onclick="registerDevice()">REGISTER DEVICE</button>
+
+<div id="devices"></div>
+
+</div>
+
+<div class="card">
+
+<h2>DEVICE RECOVERY</h2>
+
+<p class="small">Use the official recovery service for your own lost or stolen devices.</p>
+
+<p><a href="https://www.icloud.com/find" target="_blank">APPLE FIND MY</a></p>
+
+<p><a href="https://android.com/find" target="_blank">GOOGLE FIND HUB</a></p>
+
+</div>
+
+<div class="card">
+
+<h2>IMPORTANT</h2>
+
+<p class="small">Registered devices must actively share their location through an authorized connection. This dashboard does not secretly track devices or access their GPS remotely.</p>
+
+</div>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
 
-function locateDevice() {
+const map=L.map('map').setView([-13.97,33.77],5);
 
-  const result = document.getElementById("result");
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
 
-  if (!navigator.geolocation) {
+attribution:'© OpenStreetMap contributors'
 
-    result.textContent = "GPS location is not supported.";
+}).addTo(map);
 
-    return;
+let marker;
 
-  }
+function locate(){
 
-  result.textContent = "Requesting location permission...";
+const status=document.getElementById('status');
 
-  navigator.geolocation.getCurrentPosition(
+if(!navigator.geolocation){
 
-    function(position) {
+status.textContent='GPS is not supported.';
 
-      const lat = position.coords.latitude;
+return;
 
-      const lon = position.coords.longitude;
+}
 
-      const accuracy = position.coords.accuracy;
+status.textContent='Finding your location...';
 
-      result.innerHTML =
+navigator.geolocation.getCurrentPosition(position=>{
 
-        "<b>Location found!</b><br>" +
+const lat=position.coords.latitude;
 
-        "Latitude: " + lat + "<br>" +
+const lon=position.coords.longitude;
 
-        "Longitude: " + lon + "<br>" +
+status.textContent='Location found successfully!';
 
-        "Accuracy: " + Math.round(accuracy) + " metres<br><br>" +
+document.getElementById('coordinates').textContent=
 
-        '<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=' +
+'Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);
 
-        lat + '&mlon=' + lon + '#map=16/' + lat + '/' + lon +
+map.setView([lat,lon],16);
 
-        '">VIEW ON MAP</a>';
+if(marker)map.removeLayer(marker);
 
-    },
+marker=L.marker([lat,lon]).addTo(map).bindPopup('Your device location').openPopup();
 
-    function(error) {
+},error=>{
 
-      result.textContent =
+status.textContent='Location unavailable: '+error.message;
 
-        "Location unavailable: " + error.message;
+},{enableHighAccuracy:true,timeout:15000});
 
-    },
+}
 
-    { enableHighAccuracy: true, timeout: 15000 }
+function registerDevice(){
 
-  );
+const name=document.getElementById('deviceName').value.trim();
+
+const type=document.getElementById('deviceType').value;
+
+if(!name){alert('Enter a device name');return;}
+
+const id='UT-'+Math.random().toString(36).substring(2,9).toUpperCase();
+
+const device=document.createElement('div');
+
+device.className='device';
+
+device.textContent=name+' | '+type+' | ID: '+id;
+
+document.getElementById('devices').appendChild(device);
+
+document.getElementById('deviceName').value='';
 
 }
 
